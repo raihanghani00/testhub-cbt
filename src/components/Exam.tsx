@@ -283,6 +283,9 @@ export default function Exam({ test, resume, onSubmit, onExit }: Props) {
     }
   };
 
+  const wordCount = q.text.trim().split(/\s+/).filter(Boolean).length;
+  const showJump = wordCount > 80;
+
   /* Swipe navigation */
   const onTouchStart = (e: React.TouchEvent) => {
     const t = e.touches[0];
@@ -461,12 +464,14 @@ export default function Exam({ test, resume, onSubmit, onExit }: Props) {
             </div>
 
               {/* Floating jump button */}
-              <button
-                onClick={jumpTo}
-                className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 bg-black/60 text-white text-xs px-3 py-1.5 rounded-full backdrop-blur-sm hover:bg-black/75 transition shadow-lg"
-              >
-                {nearOptions ? 'Jump to Comprehension \u2227' : 'Jump to Question \u2228'}
-              </button>
+              {showJump && (
+                <button
+                  onClick={jumpTo}
+                  className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 bg-black/60 text-white text-xs px-3 py-1.5 rounded-full backdrop-blur-sm hover:bg-black/75 transition shadow-lg flex items-center gap-1.5"
+                >
+                  {nearOptions ? <><I n="chevron-up" className="text-[10px]" /> Jump to Comprehension</> : <>Jump to Question <I n="chevron-down" className="text-[10px]" /></>}
+                </button>
+              )}
           </div>
 
           {/* Footer action bar */}

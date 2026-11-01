@@ -73,6 +73,7 @@ html.dark .card-shadow { box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5); }
 .dot-grid {
   background-image: radial-gradient(rgba(100, 116, 139, 0.22) 1px, transparent 1px);
   background-size: 22px 22px;
+  background-attachment: fixed;
 }
 html.dark .dot-grid { background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px); }
 .dot-grid-white {
