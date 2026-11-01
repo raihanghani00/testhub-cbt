@@ -54,8 +54,11 @@ export default function Exam({ test, resume, onSubmit, onExit }: Props) {
   const [finished, setFinished] = useState(false);
   const [isFs, setIsFs] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [nearOptions, setNearOptions] = useState(false);
 
   const areaRef = useRef<HTMLDivElement>(null);
+  const passageRef = useRef<HTMLDivElement>(null);
+  const optionsRef = useRef<HTMLDivElement>(null);
   const sectionTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const done = useRef(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -253,6 +256,33 @@ export default function Exam({ test, resume, onSubmit, onExit }: Props) {
     if (el) el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
   }, [sec]);
 
+  /* Track whether the options are in view for the jump button */
+  useEffect(() => {
+    const area = areaRef.current;
+    if (!area) return;
+    const onScroll = () => {
+      const opts = optionsRef.current;
+      const pass = passageRef.current;
+      if (!opts || !pass) return;
+      const areaRect = area.getBoundingClientRect();
+      const optsTop = opts.getBoundingClientRect().top - areaRect.top;
+      setNearOptions(optsTop < areaRect.height * 0.5);
+    };
+    area.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => area.removeEventListener('scroll', onScroll);
+  }, [q.id]);
+
+  const jumpTo = () => {
+    const area = areaRef.current;
+    if (!area) return;
+    if (nearOptions && passageRef.current) {
+      passageRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (optionsRef.current) {
+      optionsRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   /* Swipe navigation */
   const onTouchStart = (e: React.TouchEvent) => {
     const t = e.touches[0];
@@ -379,7 +409,7 @@ export default function Exam({ test, resume, onSubmit, onExit }: Props) {
             ref={areaRef}
             onTouchStart={onTouchStart}
             onTouchEnd={onTouchEnd}
-            className="flex-1 overflow-y-auto thin-scroll overscroll-contain"
+            className="flex-1 overflow-y-auto thin-scroll overscroll-contain relative"
           >
             <div key={q.id} className="max-w-4xl mx-auto p-3 sm:p-5 space-y-3 animate-fade-up">
               <div className="flex items-center justify-between gap-2">
@@ -394,12 +424,12 @@ export default function Exam({ test, resume, onSubmit, onExit }: Props) {
                 </div>
               </div>
 
-              <div className={`rounded-2xl bg-indigo-50/70 dark:bg-slate-800/80 ${paused ? 'blur-md select-none pointer-events-none' : ''} border border-indigo-100 dark:border-slate-700 p-3 sm:p-4 card-shadow`}>
+              <div ref={passageRef} className={`rounded-2xl bg-indigo-50/70 dark:bg-slate-800/80 ${paused ? 'blur-md select-none pointer-events-none' : ''} border border-indigo-100 dark:border-slate-700 p-3 sm:p-4 card-shadow`}>
                 <RichText text={q.text} className="text-[15px] sm:text-[17px] leading-relaxed font-medium text-slate-800 dark:text-slate-100" />
                 {q.img && <div className="mt-4"><ZoomImg src={q.img} /></div>}
               </div>
 
-              <div className={`space-y-2 pb-3 ${paused ? 'blur-md select-none pointer-events-none' : ''}`} role="radiogroup">
+              <div ref={optionsRef} className={`space-y-2 pb-3 ${paused ? 'blur-md select-none pointer-events-none' : ''}`} role="radiogroup">
                 {q.options.map((o, i) => {
                   const on = st.sel === i;
                   return (
@@ -429,20 +459,19 @@ export default function Exam({ test, resume, onSubmit, onExit }: Props) {
                 })}
               </div>
             </div>
+
+              {/* Floating jump button */}
+              <button
+                onClick={jumpTo}
+                className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 bg-black/60 text-white text-xs px-3 py-1.5 rounded-full backdrop-blur-sm hover:bg-black/75 transition shadow-lg"
+              >
+                {nearOptions ? 'Jump to Comprehension \u2227' : 'Jump to Question \u2228'}
+              </button>
           </div>
 
           {/* Footer action bar */}
           <div className="shrink-0 bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 pb-safe pt-2.5 px-2 sm:px-4">
-            <div className="max-w-4xl mx-auto grid grid-cols-[1fr_auto_1.4fr] sm:flex sm:items-center gap-1.5 sm:gap-3">
-              <button
-                onClick={mark}
-                className={`touch-target px-2 sm:px-5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 text-white transition active:scale-95 ${marked ? 'bg-violet-800 ring-2 ring-violet-300' : 'bg-violet-600 hover:bg-violet-700'}`}
-              >
-                <I n="bookmark" />
-                <span className="hidden sm:inline">{marked ? 'Unmark Review' : 'Mark for Review'}</span>
-                <span className="sm:hidden">{marked ? 'Unmark' : 'Mark'}</span>
-              </button>
-              <div className="hidden sm:block flex-1" />
+            <div className="max-w-4xl mx-auto grid grid-cols-3 sm:flex sm:items-center sm:justify-between gap-1.5 sm:gap-3">
               <button
                 onClick={prev}
                 disabled={cur <= lo}
@@ -450,6 +479,14 @@ export default function Exam({ test, resume, onSubmit, onExit }: Props) {
                 aria-label="Previous question"
               >
                 <I n="chevron-left" /> <span className="hidden sm:inline">Previous</span>
+              </button>
+              <button
+                onClick={mark}
+                className={`touch-target px-2 sm:px-5 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 text-white transition active:scale-95 ${marked ? 'bg-violet-800 ring-2 ring-violet-300' : 'bg-violet-600 hover:bg-violet-700'}`}
+              >
+                <I n="bookmark" />
+                <span className="hidden sm:inline">{marked ? 'Unmark Review' : 'Mark for Review'}</span>
+                <span className="sm:hidden">{marked ? 'Unmark' : 'Mark'}</span>
               </button>
               <button
                 onClick={() => next(true)}

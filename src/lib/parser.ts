@@ -30,7 +30,7 @@ const RE_SECTION = /^\[\s*SECTION\s*:\s*(.+?)\s*\]$/i;
 const RE_Q = /^Q\s*(\d+)\s*[.):\-]\s*(.*)$/i;
 const RE_IMG = /^Img\s*:\s*(\S.*)$/i;
 const RE_OPT = /^\(?([A-Ha-h])[).]\s*(.*)$/;
-const RE_ANS = /^Ans(?:wer)?\s*:\s*(.+)$/i;
+const RE_ANS = /^Ans(?:wer)?[\s.:=]+(.+)$/i;
 const RE_EXP = /^(?:Exp(?:lanation)?|Sol(?:ution)?)\s*:\s*(.*)$/i;
 const RE_OPT_IMG = /\s\|\s*((?:https?:\/\/|\/|data:)\S+)\s*$/i;
 const RE_OPT_IMG_ONLY = /^\|\s*((?:https?:\/\/|\/|data:)\S+)\s*$/i;
