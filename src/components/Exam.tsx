@@ -483,7 +483,7 @@ export default function Exam({ test, resume, onSubmit, onExit }: Props) {
                 className="touch-target px-3 sm:px-5 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 border border-slate-300 dark:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 transition active:scale-95"
                 aria-label="Previous question"
               >
-                <I n="chevron-left" /> <span className="hidden sm:inline">Previous</span>
+                <I n="chevron-left" /> Previous
               </button>
               <button
                 onClick={mark}
