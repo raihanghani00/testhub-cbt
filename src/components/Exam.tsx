@@ -455,12 +455,9 @@ export default function Exam({ test, resume, onSubmit, onExit }: Props) {
                       <span className={`grid place-items-center w-9 h-9 sm:w-10 sm:h-10 rounded-lg text-sm font-extrabold shrink-0 transition-colors ${on ? 'grad-primary text-white shadow-md' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200'}`}>
                         {LETTERS[i]}
                       </span>
-                      <span className="flex-1 min-w-0 space-y-2">
+                      <span className="flex-1 min-w-0 w-full space-y-2">
                         {o.text && <RichText text={o.text} className="text-[15px] sm:text-base" />}
                         {o.img && <ZoomImg src={o.img} />}
-                      </span>
-                      <span className="w-5 shrink-0 grid place-items-center">
-                        {on && <I n="circle-check" className="text-indigo-500 text-lg" />}
                       </span>
                     </div>
                   );
