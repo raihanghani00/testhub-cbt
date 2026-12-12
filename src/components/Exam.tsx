@@ -446,20 +446,22 @@ export default function Exam({ test, resume, onSubmit, onExit }: Props) {
                       tabIndex={0}
                       onClick={() => select(i)}
                       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(i); } }}
-                      className={`flex items-center gap-2.5 sm:gap-3 rounded-xl border-2 p-2.5 sm:p-3 min-h-[48px] cursor-pointer transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
+                      className={`flex items-center gap-2.5 sm:gap-3 rounded-xl border-2 p-2.5 sm:p-3 min-h-[48px] cursor-pointer transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 ${
                         on
-                          ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-500/15 scale-[1.015] shadow-lg shadow-indigo-500/15'
+                          ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-500/15 shadow-lg shadow-indigo-500/15'
                           : 'border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/40 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-indigo-500/60'
                       }`}
                     >
-                      <span className={`grid place-items-center w-9 h-9 sm:w-10 sm:h-10 rounded-lg text-sm font-extrabold shrink-0 transition ${on ? 'grad-primary text-white shadow-md' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200'}`}>
+                      <span className={`grid place-items-center w-9 h-9 sm:w-10 sm:h-10 rounded-lg text-sm font-extrabold shrink-0 transition-colors ${on ? 'grad-primary text-white shadow-md' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200'}`}>
                         {LETTERS[i]}
                       </span>
                       <span className="flex-1 min-w-0 space-y-2">
                         {o.text && <RichText text={o.text} className="text-[15px] sm:text-base" />}
                         {o.img && <ZoomImg src={o.img} />}
                       </span>
-                      {on && <I n="circle-check" className="text-indigo-500 text-lg" />}
+                      <span className="w-5 shrink-0 grid place-items-center">
+                        {on && <I n="circle-check" className="text-indigo-500 text-lg" />}
+                      </span>
                     </div>
                   );
                 })}
